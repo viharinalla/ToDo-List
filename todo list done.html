@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To Do List</title>
+  <link rel="icon" type="image/x-icon" href="/images/favicon.ico" />
+
+  <style>
+    body {
+      background: rgb(220, 212, 228);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    }
+
+    .container {
+      width: 80%;
+      background-color: white;
+      margin: 30px auto;
+      padding: 20px;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-box {
+      width: 80%;
+      padding: 10px;
+      border: 1px solid #cccccc;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    .add-button {
+      background: linear-gradient(to right, #0050fc, rgb(93, 0, 255), rgb(87, 11, 218));
+      width: 70px;
+      cursor: pointer;
+      font-size: large;
+      margin-left: 10px;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      padding: 10px;
+    }
+
+    .button-grid {
+      background: linear-gradient(to right, #0050fc, rgb(93, 0, 255), rgb(87, 11, 218));
+      width: 100px;
+      text-align: center;
+      padding: 10px;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .task-box {
+      background: white;
+      width: 80%;
+      margin: 30px auto;
+      align-items: center;
+      border: 1px solid #cccccc;
+      min-height: 150px;
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 5px;
+      box-shadow: 1 2px 5px rgba(0, 0, 0, 0.081);
+    }
+
+    .task {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #f9f9f9;
+      border-radius: 5px;
+      align-items: center;
+    }
+
+    .task.completed {
+      text-decoration: line-through;
+      background-color: #d1ffd6;
+    }
+
+    .task-buttons button {
+      margin-left: 5px;
+      cursor: pointer;
+    }
+  </style>
+
+</head>
+
+<body>
+  <div class="ToDo-List">
+    <h1 style="text-align: center; font-size: 2.5em; margin-top: 50px;
+        background: linear-gradient(to right, #0050fc,rgb(93, 0, 255), rgb(87, 11, 218));
+        background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+      To Do List
+    </h1>
+    <p style="text-align:center; color: rgba(0, 0, 0, 0.584); font-size: large;">Stay organized and get things to be done</p>
+  </div>
+
+  <div class="container">
+    <div style="display: flex; align-items: center; justify-content: center;">
+      <input type="text" class="search-box" id="taskInput" placeholder="What needs to be done?" />
+      <button class="add-button" id="addBtn">+</button>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 10px; margin: 20px 0;">
+      <div class="button-grid" id="allBtn">All</div>
+      <div class="button-grid" id="activeBtn">Active</div>
+      <div class="button-grid" id="completedBtn">Completed</div>
+    </div>
+  </div>
+
+  <div class="container">
+   <div class="task-box" id="taskList">
+      <!-- Tasks will be added here -->
+    </div>
+  </div>
+
+  <script>
+    let tasks = [];
+    let currentFilter = 'all';
+
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+    const addBtn = document.getElementById('addBtn');
+
+    document.getElementById('allBtn').addEventListener('click', () => {
+      currentFilter = 'all';
+      renderTasks();
+    });
+    document.getElementById('activeBtn').addEventListener('click', () => {
+      currentFilter = 'active';
+      renderTasks();
+    });
+    document.getElementById('completedBtn').addEventListener('click', () => {
+      currentFilter = 'completed';
+      renderTasks();
+    });
+
+    addBtn.addEventListener('click', addTask);
+    taskInput.addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') addTask();
+    });
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text === '') return;
+
+      tasks.push({ text: text, completed: false });
+      taskInput.value = '';
+      renderTasks();
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+
+      let filtered = tasks;
+      if (currentFilter === 'active') {
+        filtered = tasks.filter(t => !t.completed);
+      } else if (currentFilter === 'completed') {
+        filtered = tasks.filter(t => t.completed);
+      }
+
+      if (filtered.length === 0) {
+        taskList.innerHTML = '<p style="color: gray; text-align: center;">No tasks found</p>';
+        return;
+      }
+
+      filtered.forEach((task, index) => {
+        const taskEl = document.createElement('div');
+        taskEl.className = 'task' + (task.completed ? ' completed' : '');
+        taskEl.innerHTML = `
+          <span>${task.text}</span>
+          <div class="task-buttons">
+            <button onclick="toggleComplete(${index})">✔</button>
+            <button onclick="deleteTask(${index})">🗑</button>
+          </div>
+        `;
+        taskList.appendChild(taskEl);
+      });
+    }
+
+    function toggleComplete(index) {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderTasks();
+    }
+
+    // Initial render
+    renderTasks();
+  </script>
+
+</body>
+
+</html>
